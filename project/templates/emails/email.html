@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Новый отклик</title>
+</head>
+<body>
+    <h2>Новый отклик на Ваше объявление!</h2>
+    <p>Пользователь {{ response.author.username }} оставил отклик на Ваше объявление "{{ advertisement.title }}":</p>
+    <blockquote>{{ response.text }}</blockquote>
+    <p><a href="{{ site_url }}{% url 'my_responses' %}">Посмотреть все отклики</a></p>
+</body>
+</html>

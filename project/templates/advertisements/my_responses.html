@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+
+{% block title %}Мои отклики{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Отклики на мои объявления</h2>
+
+    <div class="card mb-4">
+        <div class="card-body">
+            <h5 class="card-title">Фильтровать по объявлениям</h5>
+            <div class="btn-group" role="group">
+                <a href="?advertisement=all" class="btn btn-outline-primary">Все отклики</a>
+                {% for ad in user_advertisements %}
+                    <a href="?advertisement={{ ad.id }}" class="btn btn-outline-primary">{{ ad.title }}</a>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    {% if responses %}
+        <div class="list-group">
+            {% for response in responses %}
+                <div class="list-group-item {% if response.accepted %}list-group-item-success{% endif %}">
+                    <div class="d-flex w-100 justify-content-between">
+                        <h5 class="mb-1">
+                            <a href="{% url 'advertisement_detail' pk=response.advertisement.pk %}">
+                                {{ response.advertisement.title }}
+                            </a>
+                        </h5>
+                        <small>{{ response.created_at|date:"d.m.Y H:i" }}</small>
+                    </div>
+
+                    <p class="mb-1"><strong>{{ response.author.username }}:</strong> {{ response.text }}</p>
+
+                    <div class="mt-2">
+                        {% if not response.accepted %}
+                            <a href="{% url 'accept_response' pk=response.pk %}" class="btn btn-success btn-sm">
+                                Принять
+                            </a>
+                        {% else %}
+                            <span class="badge bg-success">Принят</span>
+                        {% endif %}
+
+                        <form method="post" action="{% url 'delete_response' pk=response.pk %}" class="d-inline">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-danger btn-sm"
+                                    onclick="return confirm('Удалить этот отклик?')">
+                                Удалить
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="alert alert-info">
+            На ваши объявления пока нет откликов.
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

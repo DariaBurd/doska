@@ -1,0 +1,140 @@
+{% extends 'base.html' %}
+
+{% block title %}Главная - Доска объявлений{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-3">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Фильтры</h5>
+                </div>
+                <div class="card-body">
+                    <form method="get" class="mb-3">
+                        <div class="input-group">
+                            <input type="text" name="q" class="form-control" 
+                                   placeholder="Поиск..." value="{{ search_query }}">
+                            <button class="btn btn-outline-secondary" type="submit">🔍</button>
+                        </div>
+                    </form>
+
+                    <h6>Категории</h6>
+                    <div class="list-group">
+                        <a href="?category=" 
+                           class="list-group-item list-group-item-action {% if not selected_category %}active{% endif %}">
+                            Все категории
+                        </a>
+                        {% for category_value, category_name in categories %}
+                            <a href="?category={{ category_value }}" 
+                               class="list-group-item list-group-item-action {% if selected_category == category_value %}active{% endif %}">
+                                {{ category_name }}
+                            </a>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-9">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2>Объявления</h2>
+                {% if user.is_authenticated %}
+                    <a href="{% url 'create_advertisement' %}" class="btn btn-primary">
+                         Создать объявление
+                    </a>
+                {% endif %}
+            </div>
+
+            <div class="alert alert-info">
+                Найдено объявлений: {{ page_obj.paginator.count }}
+                {% if selected_category %}
+                    в категории "{{ selected_category }}"
+                {% endif %}
+                {% if search_query %}
+                    по запросу "{{ search_query }}"
+                {% endif %}
+            </div>
+
+            {% if page_obj %}
+                <div class="list-group">
+                    {% for advertisement in page_obj %}
+                        <div class="list-group-item">
+                            <div class="d-flex w-100 justify-content-between">
+                                <h5 class="mb-1">
+                                    <a href="{% url 'advertisement_detail' pk=advertisement.pk %}" 
+                                       class="text-decoration-none">
+                                        {{ advertisement.title }}
+                                    </a>
+                                </h5>
+                                <small class="text-muted">
+                                    <span class="badge bg-secondary">{{ advertisement.get_category_display }}</span>
+                                </small>
+                            </div>
+                            
+                            <p class="mb-1 text-muted">
+                                {{ advertisement.content|truncatewords:30 }}
+                            </p>
+                            
+                            <div class="d-flex justify-content-between align-items-center mt-2">
+                                <small class="text-muted">
+                                     {{ advertisement.author.username }} |
+                                     {{ advertisement.created_at|date:"d.m.Y H:i" }}
+                                </small>
+                                <small>
+                                     {{ advertisement.response_set.count }} откликов
+                                </small>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+
+                {% if page_obj.has_other_pages %}
+                <nav aria-label="Page navigation" class="mt-4">
+                    <ul class="pagination justify-content-center">
+                        {% if page_obj.has_previous %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page=1{% if selected_category %}&category={{ selected_category }}{% endif %}{% if search_query %}&q={{ search_query }}{% endif %}">Первая</a>
+                            </li>
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if selected_category %}&category={{ selected_category }}{% endif %}{% if search_query %}&q={{ search_query }}{% endif %}">Назад</a>
+                            </li>
+                        {% endif %}
+                        
+                        {% for num in page_obj.paginator.page_range %}
+                            {% if page_obj.number == num %}
+                                <li class="page-item active">
+                                    <span class="page-link">{{ num }}</span>
+                                </li>
+                            {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ num }}{% if selected_category %}&category={{ selected_category }}{% endif %}{% if search_query %}&q={{ search_query }}{% endif %}">{{ num }}</a>
+                                </li>
+                            {% endif %}
+                        {% endfor %}
+                        
+                        {% if page_obj.has_next %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if selected_category %}&category={{ selected_category }}{% endif %}{% if search_query %}&q={{ search_query }}{% endif %}">Вперед</a>
+                            </li>
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}{% if selected_category %}&category={{ selected_category }}{% endif %}{% if search_query %}&q={{ search_query }}{% endif %}">Последняя</a>
+                            </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+                {% endif %}
+                
+            {% else %}
+                <div class="alert alert-warning text-center">
+                    <h4>Объявления не найдены</h4>
+                    <p>Попробуйте изменить параметры поиска или фильтрации</p>
+                    <a href="{% url 'advertisement_list' %}" class="btn btn-primary">
+                        Показать все объявления
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ advertisement.title }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="card">
+        <div class="card-header">
+            <div class="d-flex justify-content-between align-items-center">
+                <h4>{{ advertisement.title }}</h4>
+                <span class="badge bg-secondary">{{ advertisement.get_category_display }}</span>
+            </div>
+        </div>
+        
+        <div class="card-body">
+            <div class="mb-3">
+                <small class="text-muted">
+                    Автор: {{ advertisement.author.username }} | 
+                    Создано: {{ advertisement.created_at|date:"d.m.Y H:i" }} |
+                    {% if advertisement.updated_at != advertisement.created_at %}
+                        Обновлено: {{ advertisement.updated_at|date:"d.m.Y H:i" }}
+                    {% endif %}
+                </small>
+            </div>
+            
+            <div class="advertisement-content">
+                {{ advertisement.content|linebreaks }}
+            </div>
+        </div>
+        
+        <div class="card-footer">
+            {% if user.is_authenticated and user != advertisement.author %}
+                <a href="{% url 'response_to_advertisement' pk=advertisement.pk %}" class="btn btn-primary">
+                    Оставить отклик
+                </a>
+            {% elif user == advertisement.author %}
+                <div class="btn-group">
+                    <a href="#" class="btn btn-outline-secondary">Редактировать</a>
+                    <a href="{% url 'my_responses' %}" class="btn btn-outline-info">Посмотреть отклики</a>
+                </div>
+            {% endif %}
+            
+            <a href="{% url 'advertisement_list' %}" class="btn btn-secondary">К списку объявлений</a>
+        </div>
+    </div>
+
+    {% if user == advertisement.author %}
+        <div class="mt-4">
+            <h5>Отклики на это объявление:</h5>
+            {% with ad_responses=advertisement.response_set.all %}
+                {% if ad_responses %}
+                    <div class="list-group">
+                        {% for response in ad_responses %}
+                            <div class="list-group-item {% if response.accepted %}list-group-item-success{% endif %}">
+                                <div class="d-flex w-100 justify-content-between">
+                                    <h6 class="mb-1">{{ response.author.username }}</h6>
+                                    <small>{{ response.created_at|date:"d.m.Y H:i" }}</small>
+                                </div>
+                                <p class="mb-1">{{ response.text }}</p>
+                                {% if not response.accepted %}
+                                    <a href="{% url 'accept_response' pk=response.pk %}" class="btn btn-success btn-sm">
+                                        Принять
+                                    </a>
+                                {% else %}
+                                    <span class="badge bg-success">Принят</span>
+                                {% endif %}
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-muted">Пока нет откликов на это объявление.</p>
+                {% endif %}
+            {% endwith %}
+        </div>
+    {% endif %}
+</div>
+
+<style>
+    .advertisement-content {
+        line-height: 1.6;
+    }
+    
+    .advertisement-content img {
+        max-width: 100%;
+        height: auto;
+    }
+</style>
+{% endblock %}
